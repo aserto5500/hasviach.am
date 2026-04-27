@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Ավանդի հաշվիչ</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: linear-gradient(135deg, #0b2a5b, #081d3a);
+    color: #fff;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 15px;
+}
+
+h1 {
+    font-size: 28px;
+}
+
+.calculator {
+    display: flex;
+    gap: 20px;
+}
+
+/* CARD */
+.card {
+    background: #102f66;
+    padding: 15px;
+    border-radius: 15px;
+    flex: 1;
+}
+
+/* INPUT */
+input, select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border-radius: 8px;
+    border: none;
+    font-size: 16px;
+}
+
+label {
+    margin-top: 12px;
+    display: block;
+}
+
+/* BUTTON */
+button {
+    margin-top: 20px;
+    width: 100%;
+    padding: 12px;
+    background: gold;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+/* RESULT */
+.result {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.result div {
+    background: #0d2550;
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    text-align: center;
+}
+
+/* 📱 Հեռախոսի համար */
+@media (max-width: 768px) {
+    .calculator {
+        flex-direction: column;
+    }
+
+    h1 {
+        font-size: 22px;
+        text-align: center;
+    }
+
+    .result {
+        flex-direction: column;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>Ավանդի հաշվիչ</h1>
+
+    <div class="calculator">
+
+        <!-- ՁԱԽ -->
+        <div class="card">
+            <label>Գումար</label>
+            <input type="number" id="amount" value="1000000">
+
+            <label>Տոկոս (%)</label>
+            <input type="number" id="rate" value="10">
+
+            <label>Տեսակ</label>
+            <select id="type">
+                <option value="months">Ամիս</option>
+                <option value="days">Օր</option>
+            </select>
+
+            <label id="timeLabel">Ժամկետ (ամիս)</label>
+            <input type="number" id="time" value="12">
+
+            <button onclick="calculate()">Հաշվել</button>
+        </div>
+
+        <!-- ԱՋ -->
+        <div class="card">
+            <div class="result">
+                <div>
+                    <h3 id="income">0</h3>
+                    <p>Շահույթ</p>
+                </div>
+                <div>
+                    <h3 id="tax">0</h3>
+                    <p>Հարկ</p>
+                </div>
+                <div>
+                    <h3 id="total">0</h3>
+                    <p>Վերջնական</p>
+                </div>
+            </div>
+
+            <canvas id="chart"></canvas>
+        </div>
+
+    </div>
+</div>
+
+<script>
+let chart;
+
+document.getElementById("type").addEventListener("change", function() {
+    let label = this.value === "months" ? "Ժամկետ (ամիս)" : "Ժամկետ (օր)";
+    document.getElementById("timeLabel").innerText = label;
+});
+
+function calculate() {
+    let amount = parseFloat(document.getElementById("amount").value);
+    let rate = parseFloat(document.getElementById("rate").value);
+    let time = parseFloat(document.getElementById("time").value);
+    let type = document.getElementById("type").value;
+
+    let income;
+
+    if (type === "months") {
+        income = amount * (rate / 100) * (time / 12);
+    } else {
+        income = amount * (rate / 100) * (time / 365);
+    }
+
+    let tax = income * 0.1;
+    let total = amount + income - tax;
+
+    document.getElementById("income").innerText = income.toFixed(0);
+    document.getElementById("tax").innerText = tax.toFixed(0);
+    document.getElementById("total").innerText = total.toFixed(0);
+
+    drawChart(amount, rate, time, type);
+}
+
+function drawChart(amount, rate, time, type) {
+    let labels = [];
+    let data = [];
+
+    let divisor = type === "months" ? 12 : 365;
+
+    for (let i = 1; i <= time; i++) {
+        let income = amount * (rate / 100) * (i / divisor);
+        let total = amount + income;
+        labels.push(i);
+        data.push(total.toFixed(0));
+    }
+
+    if (chart) chart.destroy();
+
+    chart = new Chart(document.getElementById("chart"), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Գումարի աճ',
+                data: data,
+                borderColor: 'gold',
+                fill: false
+            }]
+        },
+        options: {
+            responsive: true
+        }
+    });
+}
+</script>
+
+</body>
+</html>
